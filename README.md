@@ -30,21 +30,6 @@ Just run those command one by one.
 ```bash
 # Base installation - Required
 ./setup/install.sh
-# Install Homebrew, Git, git-extras, git-friendly, hub, Node.js, etc. - Required
-./setup/stuff.sh
-# Install PHP 8.2. - Required
-./setup/php.sh
-# Sync files - Required
-./sync.py
-# Run the zshrc file - Required
-source ~/.zshrc
-# Required after sync when doing a full install (stuff.sh) - Required
-./setup/aftersync.sh
-# Install tools. Main PHP 8.0 for now - Required
-./setup/phptools.sh
-# Manual : Configure Blackfire local agent with your personal server credentials, information page was opened
-# Install Exakat CE - Not required
-./setup/exakat.sh
 # Setup Mac - Recommended
 ./setup/macos.sh
 # Install lot of fonts. - Not required
@@ -177,13 +162,6 @@ cfg.hosts
 cfg.php
 ```
 
-### Setup Apache
-
-* To update your apache config files, execute:
-```sh
-cfg.apache
-```
-
 ### Start PHP Server
 
 * Execute:
@@ -215,7 +193,6 @@ Suggestions/improvements
 * [Paul Irish](https://paulirish.com) and his [dotfiles repository](https://github.com/paulirish/dotfiles)
 * [Artem Sapegin](https:/sapegin.me) and his [dotfiles repository](https://github.com/sapegin/dotfiles)
 * [Jean-Christophe Lauffer](https://github.com/jclauffer) for lots of the code in my original .function and .profile
-* [Damien Seguy](http://exakat.io) for the [Exakat config](https://github.com/dseguy)
 
 ???
 https://github.com/paulmillr/dotfiles

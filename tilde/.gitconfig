@@ -299,3 +299,6 @@
 
 [init]
 	defaultBranch = main
+[user]
+	name = ph-il
+	email = info@ph-il.ca

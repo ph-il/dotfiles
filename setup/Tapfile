@@ -1,8 +1,0 @@
-tap 'homebrew/services'
-tap 'thoughtbot/formulae'
-tap 'blackfireio/homebrew-blackfire'
-tap 'sass/sass'
-tap 'homebrew/cask'
-tap 'homebrew/cask-fonts'
-tap 'shivammathur/php'
-tap 'homebrew-ffmpeg/ffmpeg'

@@ -151,3 +151,5 @@ composer.phar
 *.orig
 *.tmp
 
+
+**/.claude/settings.local.json

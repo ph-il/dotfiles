@@ -18,16 +18,13 @@ echo
 
 # Dotfiles
 header "Updating dotfiles..."
-pushd "$PRJ_DIR/dotfiles"
-git pull
-./sync.py
-popd
+dotfiles
 echo
 
 # macOS
 header "Updating macOS..."
 sudo -v
-#sudo softwareupdate -i -a
+sudo softwareupdate -i -a
 echo
 
 # Homebrew
@@ -35,9 +32,6 @@ header "Updating Homebrew..."
 sudo -v
 brew update
 brew upgrade
-brew tap Homebrew/bundle
-brew bundle -v --file=~/Projects/dotfiles/setup/Tapfile
-brew bundle -v --file=~/Projects/dotfiles/setup/Brewfile
 brew cleanup
 brew services restart memcached
 brew services restart mysql
@@ -46,32 +40,11 @@ echo
 
 # npm
 header "Updating npm..."
-npm install -g npm@latest
-npm-check -g -u
 npm update -g
 echo
 
 header "Updating composer global..."
 composer global update
-echo
-
-# Ruby gems
-header "Updating Ruby gems..."
-sudo -v
-sudo gem update
-sudo gem update --system
-sudo gem update --no-document
-sudo gem cleanup
-echo
-
-header "Updating Pip3..."
-pip3 install --upgrade hashpumpy pip hashpumpy setuptools six wheel detect-secrets
-echo
-
-# git-friendly
-header "Updating git-friendly..."
-sudo -v
-sudo bash < <( curl https://raw.githubusercontent.com/jamiew/git-friendly/master/install.sh)
 echo
 
 header "Updating PHP Tools..."
@@ -87,38 +60,28 @@ sudo -v
 sudo pear channel-update pecl.php.net
 sudo pecl upgrade-all
 
-header "Tools"
-wget -O phpcpd.phar https://phar.phpunit.de/phpcpd.phar
-chmod +x phpcpd.phar
-mv -f phpcpd.phar /usr/local/bin/phpcpd
+header "Phive"
 
-wget -O phpdox.phar https://phpdox.de/releases/phpdox.phar
-chmod +x phpdox.phar
-mv phpdox.phar /usr/local/bin/phpdox
+wget -O phive.phar https://phar.io/releases/phive.phar
+wget -O phive.phar.asc https://phar.io/releases/phive.phar.asc
+gpg --keyserver hkps://keys.openpgp.org --recv-keys 0x9D8A98B29B2D5D79
+gpg --verify phive.phar.asc phive.phar
+chmod +x phive.phar
+sudo mv phive.phar /usr/local/bin/phive
 
-wget -O phploc.phar https://phar.phpunit.de/phploc.phar
-chmod +x phploc.phar
-mv phploc.phar /usr/local/bin/phploc
+header "Castor"
+curl "https://castor.jolicode.com/install" | bash
 
-wget -O phpmd.phar -c https://phpmd.org/static/latest/phpmd.phar
-chmod +x phpmd.phar
-mv phpmd.phar /usr/local/bin/phpmd
+header "phploc"
+phive install phploc
 
-wget -O phpunit-skelgen.phar https://phar.phpunit.de/phpunit-skelgen.phar
-chmod +x phpunit-skelgen.phar
-mv phpunit-skelgen.phar /usr/local/bin/phpunit-skelgen
+header "phpmd"
+phive install phpmd
 
-wget -O deployer.phar https://deployer.org/deployer.phar
-chmod +x deployer.phar
-sudo mv deployer.phar /usr/local/bin/dep
-
+header "xdebug-toggle"
 curl -L https://raw.githubusercontent.com/w00fz/xdebug-osx/master/xdebug-toggle > /usr/local/bin/xdebug-toggle
 
 echo
-
-#header "Updating Exakat..."
-#php ${PRJ_DIR}/tools/exakat.phar upgrade -u
-#echo
 
 # Nyan cat! Yay!
 nyan

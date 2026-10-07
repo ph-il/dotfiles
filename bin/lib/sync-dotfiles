@@ -1,0 +1,136 @@
+#!/usr/bin/env node
+
+/* eslint-disable no-await-in-loop */
+
+// Makes symlinks for dotfiles: ~/dotfiles/tilde/.bashrc => ~/.bashrc.
+//
+// Author: Artem Sapegin, sapegin.me
+// License: MIT
+// https://github.com/sapegin/dotfiles
+//
+
+import path from 'path';
+import fs from 'fs-extra';
+import { globSync } from 'glob';
+import prompts from 'prompts';
+
+const HOME = path.dirname(path.dirname(path.dirname(import.meta.dirname)));
+const TILDE_DIR = `${HOME}/Projects/dotfiles/tilde`;
+const IGNORE = ['.config', '.local', '.DS_Store', 'Brewfile.lock.json'];
+const SPECIALS = [
+	{
+		// PHP Configuration
+		source: `${HOME}/Projects/dotfiles/php/8.3/conf.d`,
+		destination: `/opt/homebrew/etc/php/8.3/conf.d/`,
+	},
+];
+
+function isSymlinkTo(link, dest) {
+	const statLink = fs.lstatSync(link);
+	if (statLink.isSymbolicLink() === false) {
+		return false;
+	}
+
+	return fs.realpathSync(link) === fs.realpathSync(dest);
+}
+
+async function confirmAction(message) {
+	const answer = await prompts({
+		type: 'confirm',
+		name: 'value',
+		message,
+		initial: false,
+	});
+
+	// User pressed Cmd+C?
+	if (answer.value === undefined) {
+		process.exit(1);
+	}
+
+	return answer.value;
+}
+
+async function syncDotfiles() {
+	process.chdir(TILDE_DIR);
+	const files = [
+		...globSync('*'),
+		...globSync('.config/*'),
+		...globSync('.local/share/*'),
+	];
+
+	for (const sourcePath of files) {
+		const destPath = `${HOME}/${sourcePath}`;
+
+		if (IGNORE.includes(sourcePath)) {
+			continue;
+		}
+
+		// Check that we aren't overwriting anything
+		if (fs.existsSync(destPath)) {
+			// Already a symlink to dotfiles?
+			if (isSymlinkTo(destPath, sourcePath)) {
+				continue;
+			}
+
+			// Should overwrite?
+			const shouldOverwrite = await confirmAction(
+				`File already exists: ${destPath}. Overwrite?`
+			);
+			if (shouldOverwrite === false) {
+				console.log('Skipping...');
+				continue;
+			}
+
+			// Remove
+			fs.removeSync(destPath);
+		}
+
+		// Create a symlink
+		fs.ensureSymlinkSync(sourcePath, destPath);
+
+		console.log('🦐', sourcePath, '→', destPath);
+	}
+}
+
+async function syncSpecials() {
+	for (const { source, destination } of SPECIALS) {
+		// Check if the source exists
+		if (fs.existsSync(source) === false) {
+			continue;
+		}
+
+		// Check that we aren't overwriting anything
+		if (fs.existsSync(destination)) {
+			// Already a symlink to dotfiles?
+			if (isSymlinkTo(destination, source)) {
+				continue;
+			}
+
+			// Should overwrite?
+			const shouldOverwrite = await confirmAction(
+				`File already exists: ${destination}. Overwrite?`
+			);
+			if (shouldOverwrite === false) {
+				console.log('Skipping...');
+				continue;
+			}
+
+			// Remove
+			fs.removeSync(destination, { recursive: true, force: true });
+		}
+
+		// Create a symlink
+		fs.ensureSymlinkSync(source, destination);
+
+		console.log('🦐', source, '→', destination);
+	}
+}
+
+async function main() {
+	console.log('Syncing dotfiles...');
+	await syncDotfiles();
+	//await syncSpecials();
+	console.log('Done.');
+}
+
+main();

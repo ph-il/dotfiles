@@ -1,8 +1,10 @@
-#!/usr/bin/env bash
+#!/usr/bin/env zsh
 
-# Update dotfiles
+# Updates dotfiles.
 #
+# ---
 # Author: Artem Sapegin, sapegin.me
+# Author: Philippe Gamache, philippegamache.me
 # License: MIT
 # https://github.com/sapegin/dotfiles
 
@@ -10,9 +12,10 @@
 set -e
 
 cd "$PRJ_DIR/dotfiles" > /dev/null 2>&1
+echo "Pulling changes from GitHub..."
 git pull
-./sync.py
 echo
-echo "Open a new terminal for the changes to take effect."
+bin/lib/sync-dotfiles
 echo
+echo "🦆 Open a new terminal for the changes to take effect."
 nyan

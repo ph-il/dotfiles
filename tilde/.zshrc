@@ -78,3 +78,4 @@ _fzf_compgen_dir() {
 [ -f /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] && source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 eval "$(starship init zsh)"
+export PATH="/opt/homebrew/opt/mysql-client@8.4/bin:$PATH"
