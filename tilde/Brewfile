@@ -67,25 +67,14 @@ brew 'python' # python3 for the Brains tools (standard library only, needs >= 3.
 
 # GUI apps
 cask "1password" # Password manager
-#cask "bartender" # Hides menu bar icons
-#cask "bruno" # GraphQL API client
-#cask 'charles'
-#cask "cleanshot" # Screenshots
-#cask "colorsnapper" # Color picker
-#cask "dash" # Documentation reader
 cask 'discord'
 cask 'dropbox'
-#cask "devtoys" # Collection of developer tools
 cask "firefox"
 cask "github" # GitHub Desktop
 cask 'google-drive'
 cask "jetbrains-toolbox" # To install Jetbrains Tools
-#cask "kap" # Video screen recording
-#cask "keka" # Archive reader
 cask "optimage" # Image optimization
 cask "orbstack" # Docker and Linux machines; provides the docker, docker compose and kubectl commands
-#cask "polypane" # Responsive design and accessibility testing
-#cask "replacicon" # Custom app icons
 cask 'slack'
 cask 'textmate' # Editor ($EDITOR), also installs the `mate` command; updates itself
 cask 'zoom'
