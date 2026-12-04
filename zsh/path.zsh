@@ -17,6 +17,8 @@ PATH='/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/.bin'
 [ -d /opt/homebrew/sbin ] && _prepend_path "/opt/homebrew/sbin"
 # MySQL 8.4 is keg-only
 [ -d /opt/homebrew/opt/mysql@8.4/bin ] && _prepend_path "/opt/homebrew/opt/mysql@8.4/bin"
+# OrbStack: docker, docker compose, kubectl (its own shell setup is lost when PATH is rebuilt above)
+[ -d ~/.orbstack/bin ] && _prepend_path "$HOME/.orbstack/bin"
 [ -d ~/Projects/dotfiles/bin ] && _prepend_path "$HOME/Projects/dotfiles/bin"
 [ -d ~/bin ] && _prepend_path "$HOME/bin"
 export PATH
