@@ -2,8 +2,16 @@
 
 # Syntax-highlight JSON strings or files
 # Usage: `json '{"foo":42}'` or `echo '{"foo":42}' | json`
+highlight() {
+	if command -v bat > /dev/null 2>&1; then
+		bat --language json --style plain --paging never
+	else
+		cat
+	fi
+}
+
 if [ -t 0 ]; then # argument
-	python -mjson.tool <<<"$*" | pygmentize -l javascript
+	python3 -m json.tool <<<"$*" | highlight
 else # pipe
-	python -mjson.tool | pygmentize -l javascript
+	python3 -m json.tool | highlight
 fi

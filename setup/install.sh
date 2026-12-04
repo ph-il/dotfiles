@@ -1,8 +1,8 @@
 #!/usr/bin/env zsh
 
 # Sets up the a new computer:
-# - installs Homebrew, Zsh, PHP, Ruby, GoLang, Rust, all the software;
-# - configures XCode command line tools, Node.js, etc.
+# - installs Homebrew, Zsh, PHP 8.5 and 8.6 (extensions with PIE), Python, GoLang, Rust, all the software;
+# - configures XCode command line tools, MySQL, etc.
 #
 # Author: Philippe Gamache, philippegamache.me
 # License: MIT
@@ -114,28 +114,10 @@ brew bundle install --file "$DOTFILES_DIR/tilde/Brewfile"
 
 brew cleanup -s
 
-# Install PHP
-header "Installing PHP..."
-PHP_VERSION="$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
-PHP_ETC="$(brew --prefix)/etc/php/${PHP_VERSION}"
-#ln -s /opt/homebrew/Cellar/pcre2/10.44/include/pcre2.h /opt/homebrew/Cellar/php/$PHP_VERSION/include/php/ext/pcre/pcre2.h
-# Homebrew's PHP lives in a prefix owned by the user: no sudo for pecl
-pecl channel-update pecl.php.net
-pecl install igbinary
-pecl install msgpack
-yes no | pecl install apcu
-pecl install imagick
-pecl install xdebug
-yes | pecl install redis
-yes no | PHP_ZLIB_DIR=$(brew --prefix zlib) pecl install memcached
-pecl install ast
-PHP_YAML_DIR=$(brew --prefix libyaml) pecl install yaml
-
-# Configure PHP: pecl writes extension= lines into php.ini, the extensions are loaded from conf.d instead
-sed -i '' '/extension=/d' "${PHP_ETC}/php.ini"
-mkdir -p "${PHP_ETC}/conf.d"
-cp "$DOTFILES_DIR"/php/conf.d/*.ini "${PHP_ETC}/conf.d/"
-print_result $? "Copy PHP extension configuration to ${PHP_ETC}/conf.d"
+# PHP extensions, with PIE, for each PHP version of the Brewfile
+header "🐘 Installing PHP extensions with PIE..."
+source "$DOTFILES_DIR/setup/php-extensions.sh"
+php_extensions_install_all
 
 # allow mtr to run without sudo
 header "Configuring stuff..."
@@ -156,13 +138,6 @@ if [ ! -f /etc/pam.d/sudo_local ]; then
 	header "👆🏼 Enabling Touch ID to authorize sudo commands..."
 	echo "auth       sufficient     pam_tid.so" | sudo tee /etc/pam.d/sudo_local
 fi
-
-# Node.js
-header "🚀 Installing Node.js dependencies..."
-npm config set loglevel warn
-npm install -g npm-upgrade
-npm install
-echo
 
 # fzf, fuzzy finder
 header "🌁 Configuring fzf..."

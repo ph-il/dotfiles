@@ -9,16 +9,6 @@ export PRJ_DIR="${HOME}/Projects"
 # Make Textmate the default editor.
 export EDITOR="mate -w"
 
-export N_PREFIX="$HOME/n"
-
-# Enable persistent REPL history for `node`.
-export NODE_REPL_HISTORY=~/.node_history;
-# Allow 32³ entries; the default is 1000.
-export NODE_REPL_HISTORY_SIZE='32768';
-# Use sloppy mode by default, matching web browsers.
-export NODE_REPL_MODE='sloppy';
-export NODE_OPTIONS="--max-old-space-size=10240"
-
 # Make Python use UTF-8 encoding for output to stdin, stdout, and stderr.
 export PYTHONIOENCODING='UTF-8';
 
@@ -32,7 +22,7 @@ export LC_ALL='en_US.UTF-8';
 export MANPAGER='less -X';
 
 # Autoconf for PHP
-export PHP_AUTOCONF=/opt/homebrew/Cellar/autoconf/2.71/bin/autoconf
+[ -x /opt/homebrew/bin/autoconf ] && export PHP_AUTOCONF=/opt/homebrew/bin/autoconf
 
 # DEV_ENV use in many script
 export DEVENV_NAME="none"
@@ -51,10 +41,6 @@ export JAVA_OPTS="-Xss16288k"
 
 export XDEBUG_CONFIG="remote_enable=1 remote_mode=req remote_port=9000 remote_host=127.0.0.1 remote_connect_back=0"
 export PHP_IDE_CONFIG="serverName=127.0.0.1"
-
-export LDFLAGS="-L/usr/local/opt/ruby/lib"
-export CPPFLAGS="-I/usr/local/opt/ruby/include"
-export PKG_CONFIG_PATH="/usr/local/opt/ruby/lib/pkgconfig"
 
 # Make less the default pager, add some options and enable syntax highlight using source-highlight
 [ -n "$LESSPIPE" ] && export LESSOPEN="| ${LESSPIPE} %s"
@@ -119,6 +105,3 @@ export GIT_FRIENDLY_NO_BUNDLE=true
 # git-friendly: disable URL copying after push
 export GIT_FRIENDLY_NO_COPY_URL_AFTER_PUSH=true
 
-if which rbenv > /dev/null; then
-    eval "$(rbenv init -)";
-fi

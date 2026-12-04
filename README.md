@@ -12,7 +12,7 @@ You can clone the repository wherever you want. I like to keep it in `~/Projects
 The sync script will pull in the latest version and copy the files to your home folder.
 
 ```bash
-git clone https://github.com/ph-il/dotfiles.git && cd dotfiles && sync.py
+git clone https://github.com/ph-il/dotfiles.git ~/Projects/dotfiles && ~/Projects/dotfiles/bin/lib/sync-dotfiles
 ```
 
 ### Update to zsh from bash
@@ -92,7 +92,7 @@ When setting up a new Mac, you may want to set some sensible macOS defaults and 
 
 ### Update Tools
 
-Get macOS software updates, update Homebrew, npm, Ruby packages, dotfiles and some other software
+Get macOS software updates, update Homebrew, Composer, the PHP extensions (PIE), dotfiles and some other software
 
 * Execute:
 ```sh

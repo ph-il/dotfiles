@@ -1,16 +1,19 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 # Human readable password generator.
 # Based on https://github.com/Version2beta/passphrase
 
+import secrets
+
 NAMES_DICT = "/usr/share/dict/propernames"
 DICT = "/usr/share/dict/words"
 
-import random
+with open(NAMES_DICT) as f:
+	names = f.read().split()
+with open(DICT) as f:
+	words = f.read().split()
 
-name = random.sample(list(open(NAMES_DICT)), 1)
-words = random.sample(list(open(DICT)), 2)
-phrase = name[0].rstrip().lower()
-for word in words:
-	phrase = phrase + word.rstrip().lower()
-print phrase
+phrase = secrets.choice(names).lower()
+for _ in range(2):
+	phrase += secrets.choice(words).lower()
+print(phrase)

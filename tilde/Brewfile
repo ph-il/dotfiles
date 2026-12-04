@@ -2,7 +2,6 @@ tap "homebrew/bundle"
 tap 'blackfireio/homebrew-blackfire'
 tap "git-friendly/git-friendly"
 tap 'homebrew-ffmpeg/ffmpeg'
-tap 'shivammathur/php'
 tap "symfony-cli/tap"
 
 # Libs
@@ -21,14 +20,14 @@ brew 'icoutils'
 brew 'imagemagick'
 brew 'libgit2'
 brew 'libxml2', args: ['force']
-brew 'libyaml' # Needed by `pecl install yaml`
+brew 'libyaml' # Needed by the yaml extension (PIE)
 brew 'libzip'
 brew 'mediainfo'
 brew 'msgpack'
 brew 'openssl', args: ['force']
 brew 'pandoc'
 brew 'pcre'
-brew 'pkgconf' # Needed to build pecl extensions (imagick, memcached)
+brew 'pkgconf' # Needed to build PHP extensions with PIE (imagick, memcached)
 brew 'p7zip'
 brew 'readline', args: ['force']
 brew 'source-highlight'
@@ -44,7 +43,6 @@ brew "eza" # `ls` replacement
 brew "fastfetch" # Displays pretty system info
 brew "fd" # `find` replacement
 brew 'findutils' # Install GNU `find`, `locate`, `updatedb`, and `xargs`, `g`-prefixed.
-brew "fnm" # Node.js version manager
 brew "fzf" # Fuzzy finder
 brew "git"
 brew "git-delta" # Diff pager for `git` and `grep` output
@@ -83,16 +81,13 @@ brew 'rabbitmq'
 brew 'redis', restart_service: true
 
 # Programming Language
-brew 'gem-completion'
 brew 'go'
-brew "node" # Fallback Node.js version
-brew "php"
+brew "php" # Current PHP (8.6)
+brew "php@8.5" # Older PHP, keg-only: switch with `sphp 8.5`
+brew "pie" # PHP Installer for Extensions, replaces PEAR/PECL
 brew "composer"
 brew "symfony-cli/tap/symfony-cli"
-brew 'python'
-brew 'ruby-build'
-brew 'rbenv'
-brew 'rbenv-default-gems'
+brew 'python' # python3 for the Brains tools (standard library only, needs >= 3.11)
 brew 'rust'
 
 # GUI apps

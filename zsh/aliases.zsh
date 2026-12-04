@@ -29,14 +29,6 @@ alias godf="source devenv $PRJ_DIR/dotfiles"
 alias mkdf=""$EDITOR $PRJ_DIR/dotfiles
 alias goto='alias | grep go'
 
-# Apache
-alias apachectl='sudo apachectl'
-alias apache2ctl='sudo apachectl'
-alias apache.cfg="$EDITOR /opt/homebrew/etc/httpd/"
-alias apache.restart='brew services restart httpd'
-alias apache.start='brew services run httpd'
-alias apache.stop='brew services stop httpd'
-
 # Bat: https://github.com/sharkdp/bat
 command -v bat >/dev/null 2>&1 && alias cat="bat --style=numbers,changes"
 
@@ -145,7 +137,6 @@ command -v grunt > /dev/null && alias grunt="grunt --stack"
 # hightlight
 alias hl.php="pbpaste | highlight --syntax=php -O rtf --style candy | pbcopy"
 alias hl.html="pbpaste | highlight --syntax=html -O rtf --style candy| pbcopy"
-alias hl.apache="pbpaste | highlight --syntax=httpd -O rtf --style candy| pbcopy"
 alias hl.js="pbpaste | highlight --syntax=js -O rtf --style candy| pbcopy"
 
 # host names
@@ -278,9 +269,6 @@ alias -g badge="tput bel"
 alias week='date +%V'
 # Stopwatch
 alias timer='echo "Timer started. Stop with Ctrl-D." && date && time cat && date'
-
-# trash-cli: https://github.com/sindresorhus/trash-cli
-[ -d ~/dotfiles/node_modules/trash-cli ] && alias rm="~/dotfiles/node_modules/trash-cli/cli.js"
 
 # Vagrant
 alias v="vagrant global-status"

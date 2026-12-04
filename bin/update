@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 
-# Get macOS software updates, update Homebrew, npm, Ruby packages, dotfiles and some other software
+# Get macOS software updates, update Homebrew, Composer, PHP extensions, dotfiles and some other software
 # Usage: update
 if [[ $(id -u) -eq 0 ]]; then
 	echo "The command \"update\" should not be executed as root or via sudo directly."
@@ -38,26 +38,17 @@ brew services restart mysql@8.4
 brew services restart redis
 echo
 
-# npm
-header "Updating npm..."
-npm update -g
-echo
-
 header "Updating composer global..."
 composer global update
 echo
 
 header "Updating PHP Tools..."
 
-# Homebrew's PHP lives in a prefix owned by the user: no sudo for pear and pecl
-header "PEAR"
-pear channel-update pear.php.net
-pear upgrade PEAR
-pear upgrade-all
-
-header "PECL"
-pear channel-update pecl.php.net
-pecl upgrade-all
+# PIE: rebuild the extensions of each PHP version against the upgraded PHP, at their latest compatible release
+header "PIE"
+DOTFILES_DIR="${0:A:h:h}"
+source "$DOTFILES_DIR/setup/php-extensions.sh"
+php_extensions_install_all
 
 header "Phive"
 

@@ -1,154 +1,46 @@
-#!/usr/bin/env node
+#!/usr/bin/env zsh
 
-/* eslint-disable no-await-in-loop */
+# Makes symlinks for dotfiles: <dotfiles>/tilde/.zshrc => ~/.zshrc.
+# Asks before replacing a file that is not already a link to the dotfiles.
+#
+# Based on the Node.js script by Artem Sapegin, sapegin.me (MIT)
+# https://github.com/sapegin/dotfiles
 
-// Makes symlinks for dotfiles: ~/dotfiles/tilde/.bashrc => ~/.bashrc.
-//
-// Author: Artem Sapegin, sapegin.me
-// License: MIT
-// https://github.com/sapegin/dotfiles
-//
+setopt GLOB_DOTS NULL_GLOB
 
-import os from 'os';
-import path from 'path';
-import { execSync } from 'child_process';
-import fs from 'fs-extra';
-import { globSync } from 'glob';
-import prompts from 'prompts';
+# This script lives in <dotfiles>/bin/lib
+DOTFILES_DIR="${0:A:h:h:h}"
+TILDE_DIR="$DOTFILES_DIR/tilde"
+IGNORE=(.config .local .local/share .DS_Store Brewfile.lock.json)
 
-const HOME = os.homedir();
-// This script lives in <dotfiles>/bin/lib
-const DOTFILES_DIR = path.dirname(path.dirname(import.meta.dirname));
-const TILDE_DIR = `${DOTFILES_DIR}/tilde`;
-const IGNORE = ['.config', '.local', '.DS_Store', 'Brewfile.lock.json'];
+echo "Syncing dotfiles..."
+cd "$TILDE_DIR" || exit 1
 
-function phpConfDir() {
-	try {
-		const prefix = execSync('brew --prefix', { encoding: 'utf8' }).trim();
-		const version = execSync(
-			`php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;'`,
-			{ encoding: 'utf8' }
-		).trim();
-		return `${prefix}/etc/php/${version}/conf.d`;
-	} catch {
-		return null;
-	}
-}
+for source_path in * .config/* .local/share/*; do
+	(( ${IGNORE[(Ie)$source_path]} )) && continue
 
-const SPECIALS = [
-	{
-		// PHP Configuration
-		source: `${DOTFILES_DIR}/php/conf.d`,
-		destination: phpConfDir(),
-	},
-];
+	source_abs="$TILDE_DIR/$source_path"
+	dest_path="$HOME/$source_path"
 
-function isSymlinkTo(link, dest) {
-	const statLink = fs.lstatSync(link);
-	if (statLink.isSymbolicLink() === false) {
-		return false;
-	}
+	if [ -e "$dest_path" ] || [ -L "$dest_path" ]; then
+		# Already a symlink to dotfiles?
+		if [ -L "$dest_path" ] && [ "${dest_path:A}" = "${source_abs:A}" ]; then
+			continue
+		fi
 
-	return fs.realpathSync(link) === fs.realpathSync(dest);
-}
+		read -q "answer?File already exists: $dest_path. Overwrite? [y/N] "
+		echo
+		if [[ "$answer" != "y" ]]; then
+			echo "Skipping..."
+			continue
+		fi
 
-async function confirmAction(message) {
-	const answer = await prompts({
-		type: 'confirm',
-		name: 'value',
-		message,
-		initial: false,
-	});
+		rm -rf "$dest_path"
+	fi
 
-	// User pressed Cmd+C?
-	if (answer.value === undefined) {
-		process.exit(1);
-	}
+	mkdir -p "${dest_path:h}"
+	ln -s "$source_abs" "$dest_path"
+	echo "🦐 $source_path → $dest_path"
+done
 
-	return answer.value;
-}
-
-async function syncDotfiles() {
-	process.chdir(TILDE_DIR);
-	const files = [
-		...globSync('*'),
-		...globSync('.config/*'),
-		...globSync('.local/share/*'),
-	];
-
-	for (const sourcePath of files) {
-		const destPath = `${HOME}/${sourcePath}`;
-
-		if (IGNORE.includes(sourcePath)) {
-			continue;
-		}
-
-		// Check that we aren't overwriting anything
-		if (fs.existsSync(destPath)) {
-			// Already a symlink to dotfiles?
-			if (isSymlinkTo(destPath, sourcePath)) {
-				continue;
-			}
-
-			// Should overwrite?
-			const shouldOverwrite = await confirmAction(
-				`File already exists: ${destPath}. Overwrite?`
-			);
-			if (shouldOverwrite === false) {
-				console.log('Skipping...');
-				continue;
-			}
-
-			// Remove
-			fs.removeSync(destPath);
-		}
-
-		// Create a symlink
-		fs.ensureSymlinkSync(sourcePath, destPath);
-
-		console.log('🦐', sourcePath, '→', destPath);
-	}
-}
-
-async function syncSpecials() {
-	for (const { source, destination } of SPECIALS) {
-		// Check if the source exists
-		if (destination === null || fs.existsSync(source) === false) {
-			continue;
-		}
-
-		// Check that we aren't overwriting anything
-		if (fs.existsSync(destination)) {
-			// Already a symlink to dotfiles?
-			if (isSymlinkTo(destination, source)) {
-				continue;
-			}
-
-			// Should overwrite?
-			const shouldOverwrite = await confirmAction(
-				`File already exists: ${destination}. Overwrite?`
-			);
-			if (shouldOverwrite === false) {
-				console.log('Skipping...');
-				continue;
-			}
-
-			// Remove
-			fs.removeSync(destination, { recursive: true, force: true });
-		}
-
-		// Create a symlink
-		fs.ensureSymlinkSync(source, destination);
-
-		console.log('🦐', source, '→', destination);
-	}
-}
-
-async function main() {
-	console.log('Syncing dotfiles...');
-	await syncDotfiles();
-	//await syncSpecials();
-	console.log('Done.');
-}
-
-main();
+echo "Done."
