@@ -36,7 +36,8 @@ function php_extensions_install() {
 	local xdebug='xdebug/xdebug'
 	[[ "$version" == "8.6" ]] && xdebug='xdebug/xdebug:^3.6@alpha'
 
-	pie install "${pie_opts[@]}" igbinary/igbinary
+	# igbinary has only release candidates on Packagist (3.2.17RC1 on 2026-12-03)
+	pie install "${pie_opts[@]}" 'igbinary/igbinary:^3.2@RC'
 	pie install "${pie_opts[@]}" msgpack/msgpack-php
 	pie install "${pie_opts[@]}" apcu/apcu
 	pie install "${pie_opts[@]}" imagick/imagick --with-imagick="$(brew --prefix imagemagick)"
@@ -48,9 +49,22 @@ function php_extensions_install() {
 	pie install "${pie_opts[@]}" nikic/php-ast
 	pie install "${pie_opts[@]}" pecl/yaml --with-yaml="$(brew --prefix libyaml)"
 
+	# Enable only what PIE could build: on a PHP too new for an extension (8.6 in late 2026), the build fails
+	# and a leftover .ini would print a startup warning on every `php` call.
+	local ext_dir
+	ext_dir="$("$php_bin" -n -r 'echo ini_get("extension_dir");')"
 	mkdir -p "$conf_d"
-	cp "$DOTFILES_DIR"/php/conf.d/*.ini "$conf_d/"
-	echo "✅ Extensions enabled in ${conf_d}"
+	local ini name
+	for ini in "$DOTFILES_DIR"/php/conf.d/ext-*.ini; do
+		name="${${ini:t:r}#ext-}"
+		if [ -f "$ext_dir/$name.so" ]; then
+			cp "$ini" "$conf_d/"
+			echo "✅ $name enabled"
+		else
+			rm -f "$conf_d/${ini:t}"
+			echo "⚠️  $name not built for PHP ${version}, left disabled"
+		fi
+	done
 }
 
 function php_extensions_install_all() {

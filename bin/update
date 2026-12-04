@@ -65,13 +65,11 @@ fi
 rm -rf "$PHIVE_TMP"
 
 header "Castor"
-curl "https://castor.jolicode.com/install" | bash
-
-header "phploc"
-phive install phploc
+curl -fsSL -o /usr/local/bin/castor https://github.com/jolicode/castor/releases/latest/download/castor.darwin-arm64
+chmod +x /usr/local/bin/castor
 
 header "phpmd"
-phive install phpmd
+phive update --global
 
 
 echo

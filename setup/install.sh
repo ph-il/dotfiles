@@ -180,10 +180,12 @@ else
 fi
 rm -rf "$PHIVE_TMP"
 
-phive install phploc
-phive install phpmd
+# Global install, not in the current folder; the PHPMD signing key is trusted up front instead of asked for
+phive install --global --trust-gpg-keys 9093F8B32E4815AA phpmd
 
-curl "https://castor.jolicode.com/install" | bash
+# Castor as its static binary: it needs no PHP, and the install script refused PHP 8.6 ("8.6.0 is not 8.2 or greater")
+curl -fsSL -o /usr/local/bin/castor https://github.com/jolicode/castor/releases/latest/download/castor.darwin-arm64
+chmod +x /usr/local/bin/castor
 
 
 # Configure Blackfire
