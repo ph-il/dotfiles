@@ -1,80 +1,63 @@
 #!/usr/bin/env zsh
 
-# Defining a default project
-# Usage: devenv 'project directory' one or many of 'php{version}' 'sf{version}' 'java{version}'
-if [[ $(id -u) -eq 0 ]]; then
-	echo "The command \"devenv\" should not be executed as root or via sudo directly."
-	echo "When a service requires root access, you will be prompted for a password as needed."
+# Set the project to work on in this shell: go to its folder, pick its PHP version,
+# and remember it for `sf`, `sfhcc` and `sfcl`. Must be sourced (the `devenv` alias does it).
+#
+# Usage: devenv <project directory> [php8.5|php8.6] [sf]
+#   php8.5, php8.6 (or php85, php86): switch PHP with sphp
+#   sf: a Symfony project (found on its own when the folder has a bin/console;
+#       sf4 to sf8 are still accepted)
+
+if [[ "$ZSH_EVAL_CONTEXT" != *:file* ]]; then
+	echo "devenv must be sourced to change this shell: use the devenv alias, or: source devenv $*"
 	exit 1
 fi
 
-if [ -z "${1}" ]; then
-	echo "ERROR: Directory location needed"
+if [[ $(id -u) -eq 0 ]]; then
+	echo "The command \"devenv\" should not be executed as root or via sudo directly."
 	return 1
 fi
 
-args=$# # number of command line args
+if [[ -z "$1" ]]; then
+	echo "usage: devenv <project directory> [php8.5|php8.6] [sf]"
+	return 1
+fi
 
-DEVENV_DIR="${1}"
-export DEVENV_DIR
-cd "$DEVENV_DIR"
+if [[ ! -d "$1" ]]; then
+	echo "ERROR: $1 is not a directory"
+	return 1
+fi
+
+DEVENV_DIR="${1:A}"
+cd "$DEVENV_DIR" || return 1
 
 DEVENV_NAME="none"
 DEVENV_PROG="donotrun"
 DEVENV_CACHE="none"
 DEVENV_LOG="none"
 
-for ((i = 2; i <= $args; i += 1)); do # loop from 2 to N (where N is number of args)
-	echo "SETTING ${(P)i}"
-	if [ "${(P)i}" = 'sf4' ]; then
-		echo "SET ${(P)i}"
-		DEVENV_NAME="sf4"
-		DEVENV_PROG="php -d memory_limit=-1 ${DEVENV_DIR}/bin/console"
-		DEVENV_CACHE="$DEVENV_DIR/var/cache/"
-		DEVENV_LOG="$DEVENV_DIR/var/logs/"
-	fi
-	if [ "${(P)i}" = 'sf5' ]; then
-		echo "SET ${(P)i}"
-		DEVENV_NAME="sf5"
-		DEVENV_PROG="php -d memory_limit=-1 ${DEVENV_DIR}/bin/console"
-		DEVENV_CACHE="$DEVENV_DIR/var/cache/"
-		DEVENV_LOG="$DEVENV_DIR/var/logs/"
-	fi
-	if [ "${(P)i}" = 'sf6' ]; then
-		echo "SET ${(P)i}"
-		DEVENV_NAME="sf6"
-		DEVENV_PROG="php -d memory_limit=-1 ${DEVENV_DIR}/bin/console"
-		DEVENV_CACHE="$DEVENV_DIR/var/cache/"
-		DEVENV_LOG="$DEVENV_DIR/var/logs/"
-	fi
-	if [ "${(P)i}" = 'php81' ]; then
-		echo "SET ${(P)i}"
-		sphp 8.1
-	fi
-	if [ "${(P)i}" = 'php80' ]; then
-		echo "SET ${(P)i}"
-		sphp 8.0
-	fi
-	if [ "${(P)i}" = 'php74' ]; then
-		echo "SET ${(P)i}"
-		sphp 7.4
-	fi
-	if [ "${(P)i}" = 'php73' ]; then
-		echo "SET ${(P)i}"
-		sphp 7.3
-	fi
-	if [ "${(P)i}" = 'java8' ]; then
-		echo "SET ${(P)i}"
-		java8
-	fi
-	if [ "${(P)i}" = 'java16' ]; then
-		echo "SET ${(P)i}"
-		java16
-	fi
+function _devenv_symfony() {
+	DEVENV_NAME="sf"
+	DEVENV_PROG="php -d memory_limit=-1 ${DEVENV_DIR}/bin/console"
+	DEVENV_CACHE="$DEVENV_DIR/var/cache/"
+	DEVENV_LOG="$DEVENV_DIR/var/log/"
+}
 
+for arg in "${@:2}"; do
+	case "$arg" in
+		php8.5|php85) sphp 8.5 ;;
+		php8.6|php86) sphp 8.6 ;;
+		sf|sf[4-8]) _devenv_symfony ;;
+		none) ;;
+		*) echo "devenv: unknown option $arg (php8.5, php8.6 or sf)" ;;
+	esac
 done
 
-export DEVENV_NAME
-export DEVENV_PROG
-export DEVENV_CACHE
-export DEVENV_LOG
+# A Symfony project is recognised by its bin/console
+[[ "$DEVENV_NAME" == "none" && -f "$DEVENV_DIR/bin/console" ]] && _devenv_symfony
+
+unfunction _devenv_symfony
+rehash
+
+export DEVENV_DIR DEVENV_NAME DEVENV_PROG DEVENV_CACHE DEVENV_LOG
+echo "📁 $DEVENV_DIR (${DEVENV_NAME}, $(php -r 'echo "PHP ".PHP_VERSION;' 2>/dev/null))"

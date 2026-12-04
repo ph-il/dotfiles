@@ -57,8 +57,7 @@ My `~/.zshlocal` looks something like this:
 ##### PROJECTS ALIAS #####
 
 # goto a specific project
-alias gotest='gosf $PRJ_DIR/test/formation2 74 sf3'
-alias godf='godf $PRJ_DIR/dotfiles/ none none'
+alias gotest='devenv $PRJ_DIR/test/formation2 php8.5'
 
 ##### ALIAS #####
 

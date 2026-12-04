@@ -1,0 +1,40 @@
+#!/usr/bin/env zsh
+
+# Delete the log files of the current Symfony project (var/log), without sudo.
+# The project comes from `devenv`, else from the current folder (see bin/lib/symfony-project.zsh).
+#
+# Usage: sfcl [subfolder]    e.g. `sfcl xhprof` only clears var/log/xhprof
+
+source "${0:A:h}/lib/symfony-project.zsh"
+root="$(symfony_project_root)" || exit 1
+
+logs="$root/var/log"
+# Symfony 3 and older used var/logs
+[[ ! -d "$logs" && -d "$root/var/logs" ]] && logs="$root/var/logs"
+
+if [[ -n "$1" ]]; then
+	if [[ "$1" == */* || "$1" == .* ]]; then
+		echo "Give a subfolder name of $logs, such as xhprof."
+		exit 1
+	fi
+	logs="$logs/$1"
+fi
+
+if [[ ! -d "$logs" ]]; then
+	echo "Nothing to clear: $logs does not exist."
+	exit 0
+fi
+
+count=$(find "$logs" -type f | wc -l | tr -d ' ')
+if (( count == 0 )); then
+	echo "Already empty: $logs"
+	exit 0
+fi
+
+echo "🧹 Deleting $count log file(s) in $logs"
+if ! find "$logs" -type f -delete; then
+	echo "❌ Some files could not be removed (created by another user, such as a web server?)."
+	echo "   Check who owns them with: ls -la $logs"
+	exit 1
+fi
+echo "Done."

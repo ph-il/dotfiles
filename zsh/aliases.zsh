@@ -22,6 +22,7 @@ alias afk="pmset displaysleepnow"
 # alias
 alias mkalias="$EDITOR ~/.zshlocal"
 alias runalias="source ~/.zshrc"
+alias devenv="source devenv"
 alias godf="source devenv $PRJ_DIR/dotfiles"
 alias mkdf="$EDITOR $PRJ_DIR/dotfiles"
 alias goto='alias | grep go'
@@ -189,12 +190,11 @@ alias show.desktop="defaults write com.apple.finder CreateDesktop -bool true && 
 alias spot.off="sudo mdutil -a -i off"
 alias spot.on="sudo mdutil -a -i on"
 
-# symfony 5 and 6 project command (need to use the go function before)
+# Symfony project commands: the project comes from devenv, else from the current folder
 alias sfcc='sf cache:clear --no-warmup'
 alias sfcw='sf cache:warmup'
-# Clear the cache: see bin/sfhcc
-alias sfcl='sudo find "${DEVENV_LOG}" -type f -delete'
-alias sfcxh='sudo find "${DEVENV_LOG}xhprof/" -type f -delete'
+# Clear the cache and the logs without sudo: see bin/sfhcc and bin/sfcl
+alias sfcxh='sfcl xhprof'
 alias sfddd='sf doctrine:database:drop --force'
 alias sfddc='sf doctrine:database:create'
 alias sfdsc='sf doctrine:schema:create'

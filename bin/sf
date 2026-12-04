@@ -1,9 +1,11 @@
 #!/usr/bin/env zsh
-echo "${DEVENV_PROG}"
 
-if [ "${DEVENV_PROG}" = 'donotrun' ]; then
-  echo 'Not running in a symfony environment'
-  exit 1
-fi
+# Run the Symfony console of the current project, with the PHP chosen by `sphp`.
+# The project comes from `devenv`, else from the current folder (see bin/lib/symfony-project.zsh).
+#
+# Usage: sf <command> [options]    e.g. sf cache:clear
 
-eval $DEVENV_PROG $@
+source "${0:A:h}/lib/symfony-project.zsh"
+root="$(symfony_project_root)" || exit 1
+
+exec php -d memory_limit=-1 "$root/bin/console" "$@"

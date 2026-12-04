@@ -1,34 +1,15 @@
 #!/usr/bin/env zsh
 
 # Clear the Symfony cache (var/cache) of the current project, without sudo.
-#
-# The project is the one set by `devenv` (DEVENV_DIR), else the nearest folder,
-# from the current one upwards, that has a bin/console.
+# The project comes from `devenv`, else from the current folder (see bin/lib/symfony-project.zsh).
 #
 # Usage: sfhcc
 
 setopt NULL_GLOB
+source "${0:A:h}/lib/symfony-project.zsh"
+root="$(symfony_project_root)" || exit 1
 
-root=""
-if [[ -n "$DEVENV_DIR" && -f "$DEVENV_DIR/bin/console" ]]; then
-	root="$DEVENV_DIR"
-else
-	dir="$PWD"
-	while [[ "$dir" != "/" ]]; do
-		if [[ -f "$dir/bin/console" ]]; then
-			root="$dir"
-			break
-		fi
-		dir="${dir:h}"
-	done
-fi
-
-if [[ -z "$root" ]]; then
-	echo "No Symfony project here: no bin/console in this folder or its parents."
-	exit 1
-fi
-
-cache="${root:A}/var/cache"
+cache="$root/var/cache"
 if [[ ! -d "$cache" ]]; then
 	echo "Nothing to clear: $cache does not exist."
 	exit 0
