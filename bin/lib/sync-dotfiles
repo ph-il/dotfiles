@@ -9,19 +9,37 @@
 // https://github.com/sapegin/dotfiles
 //
 
+import os from 'os';
 import path from 'path';
+import { execSync } from 'child_process';
 import fs from 'fs-extra';
 import { globSync } from 'glob';
 import prompts from 'prompts';
 
-const HOME = path.dirname(path.dirname(path.dirname(import.meta.dirname)));
-const TILDE_DIR = `${HOME}/Projects/dotfiles/tilde`;
+const HOME = os.homedir();
+// This script lives in <dotfiles>/bin/lib
+const DOTFILES_DIR = path.dirname(path.dirname(import.meta.dirname));
+const TILDE_DIR = `${DOTFILES_DIR}/tilde`;
 const IGNORE = ['.config', '.local', '.DS_Store', 'Brewfile.lock.json'];
+
+function phpConfDir() {
+	try {
+		const prefix = execSync('brew --prefix', { encoding: 'utf8' }).trim();
+		const version = execSync(
+			`php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;'`,
+			{ encoding: 'utf8' }
+		).trim();
+		return `${prefix}/etc/php/${version}/conf.d`;
+	} catch {
+		return null;
+	}
+}
+
 const SPECIALS = [
 	{
 		// PHP Configuration
-		source: `${HOME}/Projects/dotfiles/php/8.3/conf.d`,
-		destination: `/opt/homebrew/etc/php/8.3/conf.d/`,
+		source: `${DOTFILES_DIR}/php/conf.d`,
+		destination: phpConfDir(),
 	},
 ];
 
@@ -95,7 +113,7 @@ async function syncDotfiles() {
 async function syncSpecials() {
 	for (const { source, destination } of SPECIALS) {
 		// Check if the source exists
-		if (fs.existsSync(source) === false) {
+		if (destination === null || fs.existsSync(source) === false) {
 			continue;
 		}
 

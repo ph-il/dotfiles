@@ -21,12 +21,14 @@ brew 'icoutils'
 brew 'imagemagick'
 brew 'libgit2'
 brew 'libxml2', args: ['force']
+brew 'libyaml' # Needed by `pecl install yaml`
 brew 'libzip'
 brew 'mediainfo'
 brew 'msgpack'
 brew 'openssl', args: ['force']
 brew 'pandoc'
 brew 'pcre'
+brew 'pkgconf' # Needed to build pecl extensions (imagick, memcached)
 brew 'p7zip'
 brew 'readline', args: ['force']
 brew 'source-highlight'

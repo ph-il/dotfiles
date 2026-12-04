@@ -1,0 +1,13 @@
+{
+  "name": "dotfiles",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "dependencies": {
+    "fs-extra": "^11.3.0",
+    "glob": "^11.0.0",
+    "prompts": "^2.4.2"
+  }
+}

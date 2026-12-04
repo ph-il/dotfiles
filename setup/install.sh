@@ -12,12 +12,23 @@
 # Exit on any failed command
 #set -e
 
+DOTFILES_DIR="${HOME}/Projects/dotfiles"
+cd "$DOTFILES_DIR" || { echo "Clone the dotfiles in $DOTFILES_DIR first."; exit 1; }
+
 # Ask for the administrator password upfront
 sudo -v
 echo
 
 function header() {
 	echo -e "$(tput sgr 0 1)$(tput setaf 6)$1$(tput sgr0)"
+}
+
+function print_result() {
+	if [ "$1" -eq 0 ]; then
+		echo "✅ $2"
+	else
+		echo "❌ $2"
+	fi
 }
 
 if ! xcode-select --print-path &> /dev/null; then
@@ -41,23 +52,23 @@ if ! xcode-select --print-path &> /dev/null; then
     # the appropriate directory from within `Xcode.app`
     # https://github.com/alrra/dotfiles/issues/13
 
-    sudo xcode-select -switch /Applications/Xcode.app/Contents/Developer
-    print_result $? 'Make "xcode-select" developer directory point to Xcode'
+    if [ -d /Applications/Xcode.app ]; then
+        sudo xcode-select -switch /Applications/Xcode.app/Contents/Developer
+        print_result $? 'Make "xcode-select" developer directory point to Xcode'
 
-    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-    # Prompt user to agree to the terms of the Xcode license
-    # https://github.com/alrra/dotfiles/issues/10
-    header "✍🏼 Accepting XCode license..."
-    sudo xcodebuild -license
-    print_result $? 'Agree with the XCode Command Line Tools licence'
+        # Prompt user to agree to the terms of the Xcode license
+        # https://github.com/alrra/dotfiles/issues/10
+        header "✍🏼 Accepting XCode license..."
+        sudo xcodebuild -license
+        print_result $? 'Agree with the XCode Command Line Tools licence'
+    fi
 
 fi
 
 # Creation local directory
 if ! [ -d "/usr/local/bin" ]
 then
-    mkdir -pv /usr/local/bin
+    sudo mkdir -pv /usr/local/bin
 fi;
 
 sudo chown -R $(whoami):staff /usr/local/bin
@@ -65,7 +76,7 @@ sudo chown -R $(whoami):staff /usr/local/bin
 # Creation Projects directory
 if ! [ -d "${HOME}/Projects" ]
 then
-    mkdir -pv Projects
+    mkdir -pv "${HOME}/Projects"
 fi;
 
 # Create SSH Key
@@ -73,10 +84,10 @@ pub=$HOME/.ssh/id_ed25519.pub
 header 'Checking for SSH key, generating one if it does not exist...'
 if ! [ -f $pub ]
 then
-  ssh-keygen -t ed25519fi;
+  ssh-keygen -t ed25519 -f "$HOME/.ssh/id_ed25519"
   header 'Copying public key to clipboard. Paste it into your Github account...'
   cat $pub | pbcopy
-  open 'https://github.com/account/ssh'
+  open 'https://github.com/settings/keys'
 fi
 
 # Install Homebrew
@@ -85,45 +96,55 @@ if ! command -v brew > /dev/null 2>&1; then
 	/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
 
+# Make brew available in this shell (Apple Silicon: /opt/homebrew, Intel: /usr/local)
+if [ -x /opt/homebrew/bin/brew ]; then
+	eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [ -x /usr/local/bin/brew ]; then
+	eval "$(/usr/local/bin/brew shellenv)"
+fi
+
 brew doctor
 brew cleanup
 
 # Install dependencies
 header "☕️ Installing Homebrew dependencies..."
-#brew bundle install --file tilde/Brewfile
+brew bundle install --file "$DOTFILES_DIR/tilde/Brewfile"
 
 #brew install homebrew-ffmpeg/ffmpeg/ffmpeg $(brew options homebrew-ffmpeg/ffmpeg/ffmpeg | grep -vE '\s' | grep -- '--with-' | grep -vi chromaprint |grep -vi decklink | tr '\n' ' ')
-
-# Extend global $PATH
-echo -e "setenv PATH $HOME/Projects/dotfiles/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" | sudo tee /etc/launchd.conf
 
 brew cleanup -s
 
 # Install PHP
 header "Installing PHP..."
-PHP_VERSION="`php -r \"error_reporting(0); echo phpversion();\"`"
+PHP_VERSION="$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
+PHP_ETC="$(brew --prefix)/etc/php/${PHP_VERSION}"
 #ln -s /opt/homebrew/Cellar/pcre2/10.44/include/pcre2.h /opt/homebrew/Cellar/php/$PHP_VERSION/include/php/ext/pcre/pcre2.h
-sudo pecl channel-update pecl.php.net
-sudo pecl install igbinary
-sudo pecl install msgpack
-yes no | sudo pecl install apcu
-sudo pecl install imagick
-sudo pecl install xdebug
-yes | sudo pecl install redis
-yes no | sudo PHP_ZLIB_DIR=$(brew --prefix zlib) pecl install memcached
-sudo pecl install ast
-sudo PHP_YAML_DIR=$(brew --prefix libyaml) pecl install yaml
+# Homebrew's PHP lives in a prefix owned by the user: no sudo for pecl
+pecl channel-update pecl.php.net
+pecl install igbinary
+pecl install msgpack
+yes no | pecl install apcu
+pecl install imagick
+pecl install xdebug
+yes | pecl install redis
+yes no | PHP_ZLIB_DIR=$(brew --prefix zlib) pecl install memcached
+pecl install ast
+PHP_YAML_DIR=$(brew --prefix libyaml) pecl install yaml
 
-# Configure PHP
-sed -i '' '/extension=/d' /opt/homebrew/etc/php/8.3/php.ini
-
-sudo chmod -R guo+rw /opt/homebrew/etc/php/8.3/conf.d
+# Configure PHP: pecl writes extension= lines into php.ini, the extensions are loaded from conf.d instead
+sed -i '' '/extension=/d' "${PHP_ETC}/php.ini"
+mkdir -p "${PHP_ETC}/conf.d"
+cp "$DOTFILES_DIR"/php/conf.d/*.ini "${PHP_ETC}/conf.d/"
+print_result $? "Copy PHP extension configuration to ${PHP_ETC}/conf.d"
 
 # allow mtr to run without sudo
 header "Configuring stuff..."
-mtrlocation=$(brew info mtr | grep Cellar | sed -e 's/ (.*//')
-sudo chmod 4755 $mtrlocation/sbin/mtr
-sudo chown root $mtrlocation/sbin/mtr
+mtrlocation=$(brew --prefix mtr)
+for bin in mtr mtr-packet; do
+	[ -f "$mtrlocation/sbin/$bin" ] || continue
+	sudo chown root "$mtrlocation/sbin/$bin"
+	sudo chmod 4755 "$mtrlocation/sbin/$bin"
+done
 # Update global git config
 git lfs install
 # Update system git config
@@ -151,12 +172,12 @@ echo
 ## Configure MySQL
 header "Configuring MySQL..."
 mysql_secure_installation
-[[ -d "/var/mysql" ]] || mkdir -pv /var/mysql
-[[ -f "/tmp/mysql.sock" ]] && sudo ln -s /tmp/mysql.sock /var/mysql/mysql.sock
+[[ -d "/var/mysql" ]] || sudo mkdir -pv /var/mysql
+[[ -S "/tmp/mysql.sock" ]] && sudo ln -sf /tmp/mysql.sock /var/mysql/mysql.sock
 
 # Sync dotfiles
 header "🐿️ Syncing dotfiles..."
-$HOME/Projects/dotfiles/bin/lib/sync-dotfiles
+"$DOTFILES_DIR/bin/lib/sync-dotfiles"
 
 # Sync color schemes
 header "🦄 Syncing color themes..."
@@ -171,12 +192,17 @@ composer global require icanhazstring/composer-unused
 composer global require "phpunit/phpunit-skeleton-generator=*"
 composer global require deployer/deployer
 
-wget -O phive.phar https://phar.io/releases/phive.phar
-wget -O phive.phar.asc https://phar.io/releases/phive.phar.asc
+PHIVE_TMP="$(mktemp -d)"
+curl -fsSL -o "$PHIVE_TMP/phive.phar" https://phar.io/releases/phive.phar
+curl -fsSL -o "$PHIVE_TMP/phive.phar.asc" https://phar.io/releases/phive.phar.asc
 gpg --keyserver hkps://keys.openpgp.org --recv-keys 0x9D8A98B29B2D5D79
-gpg --verify phive.phar.asc phive.phar
-chmod +x phive.phar
-sudo mv phive.phar /usr/local/bin/phive
+if gpg --verify "$PHIVE_TMP/phive.phar.asc" "$PHIVE_TMP/phive.phar"; then
+	chmod +x "$PHIVE_TMP/phive.phar"
+	mv "$PHIVE_TMP/phive.phar" /usr/local/bin/phive
+else
+	echo "❌ phive signature check failed, not installed"
+fi
+rm -rf "$PHIVE_TMP"
 
 phive install phploc
 phive install phpmd
@@ -184,6 +210,7 @@ phive install phpmd
 curl "https://castor.jolicode.com/install" | bash
 
 curl -L https://raw.githubusercontent.com/w00fz/xdebug-osx/master/xdebug-toggle > /usr/local/bin/xdebug-toggle
+chmod +x /usr/local/bin/xdebug-toggle
 
 # Configure Blackfire
 #open "https://blackfire.io/docs/up-and-running/installation?action=install&mode=full&location=local&os=darwin&language=php&agent=&version=latest"
@@ -194,4 +221,4 @@ curl -L https://raw.githubusercontent.com/w00fz/xdebug-osx/master/xdebug-toggle 
 echo
 header "🦆 All done! Now, open a new terminal for the changes to take effect."
 
-$HOME/Projects/dotfiles/bin/nyan
+"$DOTFILES_DIR/bin/nyan"

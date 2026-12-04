@@ -34,7 +34,7 @@ brew update
 brew upgrade
 brew cleanup
 brew services restart memcached
-brew services restart mysql
+brew services restart mysql@8.4
 brew services restart redis
 echo
 
@@ -49,25 +49,29 @@ echo
 
 header "Updating PHP Tools..."
 
+# Homebrew's PHP lives in a prefix owned by the user: no sudo for pear and pecl
 header "PEAR"
-sudo -v
-sudo pear channel-update pear.php.net
-sudo pear upgrade PEAR
-sudo pear upgrade-all
+pear channel-update pear.php.net
+pear upgrade PEAR
+pear upgrade-all
 
 header "PECL"
-sudo -v
-sudo pear channel-update pecl.php.net
-sudo pecl upgrade-all
+pear channel-update pecl.php.net
+pecl upgrade-all
 
 header "Phive"
 
-wget -O phive.phar https://phar.io/releases/phive.phar
-wget -O phive.phar.asc https://phar.io/releases/phive.phar.asc
+PHIVE_TMP="$(mktemp -d)"
+curl -fsSL -o "$PHIVE_TMP/phive.phar" https://phar.io/releases/phive.phar
+curl -fsSL -o "$PHIVE_TMP/phive.phar.asc" https://phar.io/releases/phive.phar.asc
 gpg --keyserver hkps://keys.openpgp.org --recv-keys 0x9D8A98B29B2D5D79
-gpg --verify phive.phar.asc phive.phar
-chmod +x phive.phar
-sudo mv phive.phar /usr/local/bin/phive
+if gpg --verify "$PHIVE_TMP/phive.phar.asc" "$PHIVE_TMP/phive.phar"; then
+	chmod +x "$PHIVE_TMP/phive.phar"
+	mv "$PHIVE_TMP/phive.phar" /usr/local/bin/phive
+else
+	echo "❌ phive signature check failed, not installed"
+fi
+rm -rf "$PHIVE_TMP"
 
 header "Castor"
 curl "https://castor.jolicode.com/install" | bash
