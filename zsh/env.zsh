@@ -33,13 +33,7 @@ export DEVENV_LOG="none"
 # Current PHP version
 export PHP_VERSION="`php -r \"error_reporting(0); echo str_replace('.', '', substr(phpversion(), 0, 3));\"`"
 
-export JAVA_HOME=$(/usr/libexec/java_home)
-export JAVA_8_HOME=$(/usr/libexec/java_home -v1.8)
-export JAVA_16_HOME=$(/usr/libexec/java_home -v16)
-export JAVA_OPTIONS="-Xms64m -Xmx16288m"
-export JAVA_OPTS="-Xss16288k"
-
-export XDEBUG_CONFIG="remote_enable=1 remote_mode=req remote_port=9000 remote_host=127.0.0.1 remote_connect_back=0"
+# Xdebug 3 settings are in php/conf.d/ext-xdebug.ini (port 9003); switch with xdebug.enable / xdebug.disable / xdebug.coverage
 export PHP_IDE_CONFIG="serverName=127.0.0.1"
 
 # Make less the default pager, add some options and enable syntax highlight using source-highlight

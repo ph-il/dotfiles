@@ -35,7 +35,7 @@ brew upgrade
 brew cleanup
 brew services restart memcached
 brew services restart mysql@8.4
-brew services restart redis
+brew services restart valkey
 echo
 
 header "Updating composer global..."
@@ -73,8 +73,6 @@ phive install phploc
 header "phpmd"
 phive install phpmd
 
-header "xdebug-toggle"
-curl -L https://raw.githubusercontent.com/w00fz/xdebug-osx/master/xdebug-toggle > /usr/local/bin/xdebug-toggle
 
 echo
 

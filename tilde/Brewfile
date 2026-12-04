@@ -1,42 +1,18 @@
-tap "homebrew/bundle"
-tap 'blackfireio/homebrew-blackfire'
 tap "git-friendly/git-friendly"
-tap 'homebrew-ffmpeg/ffmpeg'
 tap "symfony-cli/tap"
 
-# Libs
+# Libs and build tools (PHP extensions are built by PIE)
 brew 'autoconf'
-brew 'brew-cask-completion'
-brew 'cifer'
-brew 'cloc'
-brew 'cmake'
-brew 'ctags'
-brew 'dex2jar'
-brew 'dns2tcp'
-brew 'fcrackzip'
-brew 'gflags'
-brew 'hydra'
-brew 'icoutils'
-brew 'imagemagick'
-brew 'libgit2'
-brew 'libxml2', args: ['force']
-brew 'libyaml' # Needed by the yaml extension (PIE)
-brew 'libzip'
-brew 'mediainfo'
-brew 'msgpack'
-brew 'openssl', args: ['force']
-brew 'pandoc'
-brew 'pcre'
-brew 'pkgconf' # Needed to build PHP extensions with PIE (imagick, memcached)
-brew 'p7zip'
-brew 'readline', args: ['force']
-brew 'source-highlight'
-brew 'zlib'
+brew 'imagemagick' # Needed by the imagick extension
+brew 'libmemcached' # Needed by the memcached extension
+brew 'libyaml' # Needed by the yaml extension
+brew 'pkgconf' # Needed to build PHP extensions with PIE
+brew 'zlib' # Needed by the memcached extension
 
 # CLI tools
 brew "bat" # `cat` replacement
+brew 'cloc' # Count lines of code
 brew 'coreutils' # Install GNU core utilities (those that come with macOS are outdated).
-brew 'curl'
 brew 'diff-so-fancy'
 brew 'editorconfig'
 brew "eza" # `ls` replacement
@@ -46,39 +22,39 @@ brew 'findutils' # Install GNU `find`, `locate`, `updatedb`, and `xargs`, `g`-pr
 brew "fzf" # Fuzzy finder
 brew "git"
 brew "git-delta" # Diff pager for `git` and `grep` output
-brew 'git-flow'
 brew 'git-lfs'
 brew 'git-extras'
-brew 'gh' # github util
+brew "git-friendly/git-friendly/git-friendly" # Better Git commands
+brew 'gh' # GitHub CLI
 brew 'glances' # better `top`
-brew 'gnu-sed' # Install GNU `sed`, overwriting the built-in `sed`.
-brew 'gpg'
-brew 'john'
+brew 'gnu-sed' # GNU `sed`, as `gsed`
+brew 'gnupg' # `gpg`
+brew 'highlight' # Syntax highlighting to RTF, used by the `hl.*` aliases
+brew 'icoutils' # Windows icons and cursors
 brew "lazygit" # Git client
-brew "macos-trash" # `rm` replacement with MacOS trash support
+brew 'media-info' # Audio and video metadata
 brew 'moreutils' # Install some other useful utilities like `sponge`.
 brew 'mtr'
 brew 'nano'
 brew 'openssh'
+brew 'p7zip'
+brew 'pandoc'
 brew "ripgrep" # `grep` replacement
 brew "rsyncy" # `rsync` replacement
+brew 'source-highlight'
 brew "starship" # Prompt manager
 brew "tlrc" # `man` replacement
 brew "typos-cli" # Fix typos
+brew 'universal-ctags' # `ctags`
 brew 'vim'
 brew "zsh" # Shell
 brew "zsh-syntax-highlighting"
-brew "git-friendly/git-friendly/git-friendly" # Better Git commands
-
 
 # Database and more
 brew 'memcached', restart_service: true
-brew 'libmemcached'
-brew 'mysql@8.4', restart_service: true
+brew 'mysql@8.4', restart_service: true # keg-only: its bin is added to the PATH in zsh/path.zsh
 brew 'sqlite'
-brew 'percona-toolkit'
-brew 'rabbitmq'
-brew 'redis', restart_service: true
+brew 'valkey', restart_service: true # Replaces Redis (same protocol, phpredis works with it)
 
 # Programming Language
 brew 'go'
@@ -88,7 +64,6 @@ brew "pie" # PHP Installer for Extensions, replaces PEAR/PECL
 brew "composer"
 brew "symfony-cli/tap/symfony-cli"
 brew 'python' # python3 for the Brains tools (standard library only, needs >= 3.11)
-brew 'rust'
 
 # GUI apps
 cask "1password" # Password manager
@@ -99,9 +74,11 @@ cask "1password" # Password manager
 #cask "colorsnapper" # Color picker
 #cask "dash" # Documentation reader
 cask 'discord'
+cask 'dropbox'
 #cask "devtoys" # Collection of developer tools
 cask "firefox"
 cask "github" # GitHub Desktop
+cask 'google-drive'
 cask "jetbrains-toolbox" # To install Jetbrains Tools
 #cask "kap" # Video screen recording
 #cask "keka" # Archive reader
@@ -109,7 +86,7 @@ cask "optimage" # Image optimization
 #cask "polypane" # Responsive design and accessibility testing
 #cask "replacicon" # Custom app icons
 cask 'slack'
-#cask 'textmate'
+cask 'textmate' # Editor ($EDITOR), also installs the `mate` command; updates itself
 cask 'zoom'
 
 # Fonts

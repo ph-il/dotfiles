@@ -1,0 +1,43 @@
+#!/usr/bin/env zsh
+
+# Empty the Trash (main disk and every mounted volume), clear some app caches,
+# and clear the download history kept by macOS (quarantine events).
+#
+# Usage: emptytrash [-y]    -y: do not ask for confirmation
+
+setopt NULL_GLOB
+
+# App caches to clear, when they exist
+caches=(
+	"$HOME/Library/Application Support/stremio/Cache"
+	"$HOME/Library/Application Support/stremio/stremio-cache"
+)
+
+if [[ "$1" != "-y" ]]; then
+	if ! read -q "?Empty the Trash for good? This cannot be undone. [y/N] "; then
+		echo
+		exit 1
+	fi
+	echo
+fi
+
+# Finder empties the Trash of every volume. A plain `rm ~/.Trash/*` is refused by macOS
+# unless the terminal has Full Disk Access. The first run asks to let the terminal control Finder.
+echo "🗑️  Emptying the Trash..."
+if ! osascript -e 'tell application "Finder" to empty trash' > /dev/null; then
+	echo "❌ Finder could not empty the Trash (allow the terminal to control Finder in System Settings > Privacy & Security > Automation)"
+fi
+
+for cache in "${caches[@]}"; do
+	if [[ -d "$cache" ]]; then
+		echo "🧹 $cache"
+		rm -rf -- "$cache"
+	fi
+done
+
+for db in "$HOME"/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV*; do
+	echo "🧾 Clearing the download history ($db:t)"
+	sqlite3 "$db" 'delete from LSQuarantineEvent; vacuum;'
+done
+
+echo "Done."

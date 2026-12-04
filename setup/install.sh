@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 # Sets up the a new computer:
-# - installs Homebrew, Zsh, PHP 8.5 and 8.6 (extensions with PIE), Python, GoLang, Rust, all the software;
+# - installs Homebrew, Zsh, PHP 8.5 and 8.6 (extensions with PIE), Python, Go, all the software;
 # - configures XCode command line tools, MySQL, etc.
 #
 # Author: Philippe Gamache, philippegamache.me
@@ -144,8 +144,9 @@ header "🌁 Configuring fzf..."
 $(brew --prefix)/opt/fzf/install
 echo
 
-## Configure MySQL
+## Configure MySQL (keg-only: not linked, so add its bin to the PATH)
 header "Configuring MySQL..."
+export PATH="$(brew --prefix mysql@8.4)/bin:$PATH"
 mysql_secure_installation
 [[ -d "/var/mysql" ]] || sudo mkdir -pv /var/mysql
 [[ -S "/tmp/mysql.sock" ]] && sudo ln -sf /tmp/mysql.sock /var/mysql/mysql.sock
@@ -184,8 +185,6 @@ phive install phpmd
 
 curl "https://castor.jolicode.com/install" | bash
 
-curl -L https://raw.githubusercontent.com/w00fz/xdebug-osx/master/xdebug-toggle > /usr/local/bin/xdebug-toggle
-chmod +x /usr/local/bin/xdebug-toggle
 
 # Configure Blackfire
 #open "https://blackfire.io/docs/up-and-running/installation?action=install&mode=full&location=local&os=darwin&language=php&agent=&version=latest"

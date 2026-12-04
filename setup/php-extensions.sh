@@ -41,7 +41,7 @@ function php_extensions_install() {
 	pie install "${pie_opts[@]}" apcu/apcu
 	pie install "${pie_opts[@]}" imagick/imagick --with-imagick="$(brew --prefix imagemagick)"
 	pie install "${pie_opts[@]}" "$xdebug"
-	pie install "${pie_opts[@]}" phpredis/phpredis
+	pie install "${pie_opts[@]}" phpredis/phpredis # Also the client for Valkey
 	pie install "${pie_opts[@]}" php-memcached/php-memcached \
 		--with-zlib-dir="$(brew --prefix zlib)" \
 		--with-libmemcached-dir="$(brew --prefix libmemcached)"
