@@ -64,6 +64,8 @@ brew "pie" # PHP Installer for Extensions, replaces PEAR/PECL
 brew "composer"
 brew "symfony-cli/tap/symfony-cli"
 brew 'python' # python3 for the Brains tools (standard library only, needs >= 3.11)
+brew 'node' # JS tests of the bundles, and npm for cspell and markdownlint-cli2
+brew 'vale' # Prose linter, used by lint-docs
 
 # GUI apps
 cask "1password" # Password manager

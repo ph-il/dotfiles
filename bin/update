@@ -71,6 +71,9 @@ chmod +x /usr/local/bin/castor
 header "phpmd"
 phive update --global
 
+header "Docs linters"
+npm update -g cspell markdownlint-cli2
+
 
 echo
 

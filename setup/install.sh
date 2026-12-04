@@ -159,6 +159,11 @@ header "🐿️ Syncing dotfiles..."
 header "🦄 Syncing color themes..."
 #$HOME/Projects/dotfiles/bin/sync-colors
 
+# Docs linters used by lint-docs (Vale comes from the Brewfile).
+# ChromeDriver is no longer a Homebrew cask: Panther fetches it per project with `vendor/bin/bdi detect drivers`.
+header "Installing docs linters..."
+npm install -g cspell markdownlint-cli2
+
 # Install PHP Tools
 header "Installing PHP Tools..."
 
