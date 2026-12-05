@@ -118,6 +118,7 @@ brew cleanup -s
 header "🐘 Installing PHP extensions with PIE..."
 source "$DOTFILES_DIR/setup/php-extensions.sh"
 php_extensions_install_all
+php_default_link # PHP 8.5 as `php`, the version our projects require
 
 # allow mtr to run without sudo
 header "Configuring stuff..."

@@ -49,6 +49,7 @@ header "PIE"
 DOTFILES_DIR="${0:A:h:h}"
 source "$DOTFILES_DIR/setup/php-extensions.sh"
 php_extensions_install_all
+php_default_link # brew upgrade relinks `php` (8.6): back to PHP 8.5
 
 header "Phive"
 

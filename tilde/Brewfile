@@ -58,8 +58,8 @@ brew 'valkey', restart_service: true # Replaces Redis (same protocol, phpredis w
 
 # Programming Language
 brew 'go'
-brew "php" # Current PHP (8.6)
-brew "php@8.5" # Older PHP, keg-only: switch with `sphp 8.5`
+brew "php" # Current PHP (8.6), switch with `sphp 8.6`
+brew "php@8.5" # Keg-only, but linked as `php` by setup/install.sh and bin/update: the version our projects require
 brew "pie" # PHP Installer for Extensions, replaces PEAR/PECL
 brew "composer"
 brew "symfony-cli/tap/symfony-cli"

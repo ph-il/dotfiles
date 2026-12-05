@@ -156,9 +156,11 @@ cfg.hosts
 
 ### Setup PHP
 
-* To update your php config files, execute:
+* PHP 8.5 is linked as `php`: it is the version our projects require. Switch with `sphp 8.6`, and back with `sphp 8.5`.
+* The settings in `php/conf.d/` (extensions, Xdebug, `zz-personal.ini`: time zone, errors) are copied into the
+  `conf.d` of PHP 8.5 and 8.6 by `setup/install.sh` and `bin/update`. To copy them again:
 ```sh
-cfg.php
+source setup/php-extensions.sh && php_extensions_install_all && php_default_link
 ```
 
 ### Start PHP Server

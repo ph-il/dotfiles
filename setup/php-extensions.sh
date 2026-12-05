@@ -9,6 +9,9 @@
 # Homebrew formulas: `php` is the current version (8.6), the older one is keg-only.
 PHP_FORMULAS=(php@8.5 php)
 
+# The version linked as `php`: the one our projects require (composer.json "php": ">=8.5").
+PHP_DEFAULT_VERSION=8.5
+
 function php_extensions_install() {
 	local formula=$1
 	local prefix
@@ -65,6 +68,12 @@ function php_extensions_install() {
 			echo "⚠️  $name not built for PHP ${version}, left disabled"
 		fi
 	done
+
+	# Personal settings (time zone, errors, Xdebug display), whatever was built
+	for ini in "$DOTFILES_DIR"/php/conf.d/zz-*.ini(N); do
+		cp "$ini" "$conf_d/"
+		echo "✅ ${ini:t} copied"
+	done
 }
 
 function php_extensions_install_all() {
@@ -72,4 +81,9 @@ function php_extensions_install_all() {
 	for formula in "${PHP_FORMULAS[@]}"; do
 		php_extensions_install "$formula"
 	done
+}
+
+# Link the default version as `php`; run after brew install or upgrade, which link the plain `php` formula (8.6)
+function php_default_link() {
+	"$DOTFILES_DIR/bin/sphp" "$PHP_DEFAULT_VERSION"
 }
