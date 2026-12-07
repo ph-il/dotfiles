@@ -82,6 +82,7 @@ cask "firefox"
 cask "github" # GitHub Desktop
 cask 'google-drive'
 cask "jetbrains-toolbox" # To install Jetbrains Tools
+cask 'mysqlworkbench' # MySQL Workbench: design, query and administer MySQL
 cask "optimage" # Image optimization
 cask "orbstack" # Docker and Linux machines; provides the docker, docker compose and kubectl commands
 cask 'slack'
