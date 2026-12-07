@@ -13,6 +13,7 @@ brew 'zlib' # Needed by the memcached extension
 brew "bat" # `cat` replacement
 brew 'cloc' # Count lines of code
 brew 'coreutils' # Install GNU core utilities (those that come with macOS are outdated).
+brew 'croc' # Send files between computers, end-to-end encrypted
 brew 'diff-so-fancy'
 brew 'editorconfig'
 brew "eza" # `ls` replacement
