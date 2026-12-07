@@ -45,6 +45,7 @@ brew 'nano'
 brew 'openssh'
 brew 'p7zip'
 brew 'pandoc'
+brew 'pv' # Pipe Viewer: progress, rate and ETA of data through a pipe
 brew "ripgrep" # `grep` replacement
 brew "rsyncy" # `rsync` replacement
 brew 'source-highlight'
