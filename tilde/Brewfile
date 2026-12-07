@@ -10,6 +10,8 @@ brew 'pkgconf' # Needed to build PHP extensions with PIE
 brew 'zlib' # Needed by the memcached extension
 
 # CLI tools
+brew 'aws-vault' # AWS credentials kept in the macOS Keychain, short-lived sessions
+brew 'awscli' # `aws` command
 brew "bat" # `cat` replacement
 brew 'cloc' # Count lines of code
 brew 'coreutils' # Install GNU core utilities (those that come with macOS are outdated).
@@ -21,6 +23,7 @@ brew "fastfetch" # Displays pretty system info
 brew "fd" # `find` replacement
 brew 'findutils' # Install GNU `find`, `locate`, `updatedb`, and `xargs`, `g`-prefixed.
 brew "fzf" # Fuzzy finder
+brew 'gam' # Google Workspace administration
 brew "git"
 brew "git-delta" # Diff pager for `git` and `grep` output
 brew 'git-lfs'
