@@ -54,8 +54,10 @@ function php_extensions_install() {
 
 	# Enable only what PIE could build: on a PHP too new for an extension (8.6 in late 2026), the build fails
 	# and a leftover .ini would print a startup warning on every `php` call.
+	# Where PIE puts the .so: `php -n` would give the compiled default (lib/php/…), which Homebrew never
+	# fills, and every extension would be found missing and left disabled.
 	local ext_dir
-	ext_dir="$("$php_bin" -n -r 'echo ini_get("extension_dir");')"
+	ext_dir="$("$prefix/bin/php-config" --extension-dir)"
 	mkdir -p "$conf_d"
 	local ini name
 	for ini in "$DOTFILES_DIR"/php/conf.d/ext-*.ini; do
